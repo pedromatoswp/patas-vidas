@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Pets | Patas & Vida{% endblock %}
+{% block page_title %}Pets{% endblock %}
+{% block page_subtitle %}Animais cadastrados e seus responsáveis.{% endblock %}
+{% block content %}
+<section class="card" id="novo-pet">
+  <div class="card-header"><div><h2>Cadastrar pet</h2><p class="card-description">Associe cada animal ao tutor responsável.</p></div></div>
+  {% if tutores %}
+  <form method="post">
+    <div class="form-grid">
+      <div class="field"><label for="nome">Nome do pet <span aria-hidden="true">*</span></label><input id="nome" name="nome" placeholder="Ex.: Mel" required></div>
+      <div class="field"><label for="especie">Espécie <span aria-hidden="true">*</span></label><select id="especie" name="especie" required><option value="">Selecione</option><option value="Cão">Cão</option><option value="Gato">Gato</option><option value="Outro">Outro</option></select></div>
+      <div class="field"><label for="raca">Raça</label><input id="raca" name="raca" placeholder="Raça ou SRD"></div>
+      <div class="field"><label for="idade">Idade (anos)</label><input id="idade" name="idade" type="number" min="0" step="1" placeholder="Opcional"></div>
+      <div class="field full"><label for="tutor_id">Tutor responsável <span aria-hidden="true">*</span></label><select id="tutor_id" name="tutor_id" required><option value="">Selecione o tutor</option>{% for t in tutores %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="form-actions"><button type="submit">Cadastrar pet</button></div>
+  </form>
+  {% else %}
+  <div class="empty-state"><strong>Cadastre um tutor primeiro</strong><p>O cadastro do pet precisa estar associado a um responsável.</p><a class="button small" href="{{ url_for('tutores') }}">Cadastrar tutor</a></div>
+  {% endif %}
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Animais cadastrados</h2><p class="card-description">{{ pets|length }} pet{{ 's' if pets|length != 1 else '' }} encontrado{{ 's' if pets|length != 1 else '' }}.</p></div></div>
+  <div class="toolbar"><form class="search-form" method="get" role="search"><input class="search-input" name="q" value="{{ busca }}" placeholder="Buscar por pet, espécie, raça ou tutor" aria-label="Buscar pets"><button class="small" type="submit">Buscar</button>{% if busca %}<a class="button secondary small" href="{{ url_for('pets') }}">Limpar</a>{% endif %}</form></div>
+  {% if pets %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pet</th><th>Espécie / raça</th><th>Idade</th><th>Tutor</th><th>Ações</th></tr></thead>
+    <tbody>{% for p in pets %}
+    <tr>
+      <td><span class="table-primary">{{ p.nome }}</span></td>
+      <td>{{ p.especie }}<span class="table-secondary">{{ p.raca or 'Raça não informada' }}</span></td>
+      <td>{{ p.idade ~ ' anos' if p.idade is not none else 'Não informada' }}</td>
+      <td>{{ p.tutor_nome }}</td>
+      <td><div class="row-actions"><a class="button secondary small" href="{{ url_for('editar_pet', id=p.id) }}">Editar</a><form method="post" action="{{ url_for('excluir_pet', id=p.id) }}" data-confirm="Excluir {{ p.nome }}? Registros de agendamento vinculados impedem a exclusão."><button class="danger small" type="submit">Excluir</button></form></div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 20s-7-3.8-7-8.3a3.4 3.4 0 0 1 6.2-2 3.4 3.4 0 0 1 6.2 2C17.4 16.2 12 20 12 20Z"/></svg></span><strong>{{ 'Nenhum pet encontrado' if busca else 'Ainda não há pets cadastrados' }}</strong><p>{{ 'Tente outra busca.' if busca else 'Cadastre o primeiro pet usando o formulário acima.' }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

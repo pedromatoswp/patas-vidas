@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Tutores | Patas & Vida{% endblock %}
+{% block page_title %}Tutores{% endblock %}
+{% block page_subtitle %}Cadastro e contato dos responsáveis pelos pets.{% endblock %}
+{% block content %}
+<section class="card" id="novo-tutor">
+  <div class="card-header"><div><h2>Novo tutor</h2><p class="card-description">Preencha os dados para adicionar um responsável.</p></div></div>
+  <form method="post">
+    <div class="form-grid">
+      <div class="field"><label for="nome">Nome completo <span aria-hidden="true">*</span></label><input id="nome" name="nome" autocomplete="name" placeholder="Ex.: Maria Silva" required></div>
+      <div class="field"><label for="cpf">CPF <span aria-hidden="true">*</span></label><input id="cpf" name="cpf" inputmode="numeric" minlength="11" maxlength="14" placeholder="000.000.000-00" required><span class="field-hint">Utilize somente dados de teste neste protótipo.</span></div>
+      <div class="field"><label for="telefone">Telefone <span aria-hidden="true">*</span></label><input id="telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></div>
+      <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" placeholder="nome@exemplo.com"></div>
+    </div>
+    <div class="form-actions"><button type="submit">Cadastrar tutor</button></div>
+  </form>
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Todos os tutores</h2><p class="card-description">{{ tutores|length }} resultado{{ 's' if tutores|length != 1 else '' }} encontrado{{ 's' if tutores|length != 1 else '' }}.</p></div></div>
+  <div class="toolbar">
+    <form class="search-form" method="get" role="search"><input class="search-input" name="q" value="{{ busca }}" placeholder="Buscar por nome, CPF, telefone ou e-mail" aria-label="Buscar tutores"><button class="small" type="submit">Buscar</button>{% if busca %}<a class="button secondary small" href="{{ url_for('tutores') }}">Limpar</a>{% endif %}</form>
+  </div>
+  {% if tutores %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tutor</th><th>Telefone</th><th>E-mail</th><th>Pets</th><th>Ações</th></tr></thead>
+    <tbody>{% for t in tutores %}
+    <tr>
+      <td><span class="table-primary">{{ t.nome }}</span><span class="table-secondary">CPF {{ t.cpf }}</span></td>
+      <td>{{ t.telefone }}</td><td>{{ t.email or '—' }}</td><td>{{ t.quantidade_pets }}</td>
+      <td><div class="row-actions"><a class="button secondary small" href="{{ url_for('editar_tutor', id=t.id) }}">Editar</a><form method="post" action="{{ url_for('excluir_tutor', id=t.id) }}" data-confirm="Excluir {{ t.nome }}? Registros vinculados impedem a exclusão."><button class="danger small" type="submit">Excluir</button></form></div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/></svg></span><strong>{{ 'Nenhum tutor encontrado' if busca else 'Ainda não há tutores cadastrados' }}</strong><p>{{ 'Tente outro termo de busca.' if busca else 'Cadastre o primeiro tutor usando o formulário acima.' }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Entrar | Patas & Vida{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Acesse sua conta</h1>
+  <p>Entre para continuar a gestão da clínica.</p>
+  <form method="post">
+    <div class="form-grid">
+      <div class="field"><label for="usuario">Usuário</label><input id="usuario" name="usuario" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="form-actions"><button type="submit">Entrar no sistema</button></div>
+  </form>
+  <p style="margin:18px 0 0;font-size:11px">Acesso de demonstração: <strong>admin</strong> / <strong>Admin123!</strong></p>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Editar tutor | Patas & Vida{% endblock %}
+{% block page_title %}Editar tutor{% endblock %}
+{% block page_subtitle %}Atualize as informações de contato do responsável.{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header"><div><h2>{{ tutor.nome }}</h2><p class="card-description">O CPF cadastrado é mantido para preservar a identificação.</p></div></div>
+  <form method="post">
+    <div class="form-grid">
+      <div class="field"><label for="nome">Nome completo <span aria-hidden="true">*</span></label><input id="nome" name="nome" value="{{ tutor.nome }}" required></div>
+      <div class="field"><label for="telefone">Telefone <span aria-hidden="true">*</span></label><input id="telefone" name="telefone" type="tel" value="{{ tutor.telefone }}" required></div>
+      <div class="field full"><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ tutor.email or '' }}"></div>
+    </div>
+    <div class="form-actions"><a class="button secondary" href="{{ url_for('tutores') }}">Cancelar</a><button type="submit">Salvar alterações</button></div>
+  </form>
+</section>
+{% endblock %}

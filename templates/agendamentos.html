@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Agendamentos | Patas & Vida{% endblock %}
+{% block page_title %}Agendamentos{% endblock %}
+{% block page_subtitle %}Organize os horários e os dados de cada consulta.{% endblock %}
+{% block content %}
+<section class="card" id="novo-agendamento">
+  <div class="card-header"><div><h2>Novo agendamento</h2><p class="card-description">Vincule a consulta a um tutor e a um dos pets cadastrados.</p></div></div>
+  {% if tutores and pets %}
+  <form method="post" data-appointment-form>
+    <div class="form-grid">
+      <div class="field"><label for="novo-tutor">Tutor <span aria-hidden="true">*</span></label><select id="novo-tutor" name="tutor_id" data-tutor-select required><option value="">Selecione</option>{% for t in tutores %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="novo-pet">Pet <span aria-hidden="true">*</span></label><select id="novo-pet" name="pet_id" data-pet-select required><option value="">Selecione um tutor primeiro</option>{% for p in pets %}<option value="{{ p.id }}" data-tutor="{{ p.tutor_id }}">{{ p.nome }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="nova-data">Data e horário <span aria-hidden="true">*</span></label><input id="nova-data" type="datetime-local" name="data" required></div>
+      <div class="field"><label for="novo-motivo">Tipo de atendimento <span aria-hidden="true">*</span></label><input id="novo-motivo" name="motivo" placeholder="Ex.: Consulta de rotina" required></div>
+    </div>
+    <div class="form-actions"><button type="submit">Criar agendamento</button></div>
+  </form>
+  {% else %}
+  <div class="empty-state"><strong>Cadastre tutor e pet para agendar</strong><p>O agendamento depende de um tutor com pelo menos um pet cadastrado.</p><a class="button small" href="{{ url_for('tutores') }}">Ir para tutores</a><a class="button secondary small" href="{{ url_for('pets') }}">Ir para pets</a></div>
+  {% endif %}
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Agenda da clínica</h2><p class="card-description">{{ agendamentos|length }} agendamento{{ 's' if agendamentos|length != 1 else '' }} encontrado{{ 's' if agendamentos|length != 1 else '' }}. O banco atual não possui campo de status ou veterinário.</p></div></div>
+  <div class="toolbar"><form class="search-form" method="get" role="search"><input class="search-input" name="q" value="{{ busca }}" placeholder="Buscar por data, pet, tutor ou atendimento" aria-label="Buscar agendamentos"><button class="small" type="submit">Buscar</button>{% if busca %}<a class="button secondary small" href="{{ url_for('agendamentos') }}">Limpar</a>{% endif %}</form></div>
+  {% if agendamentos %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Data e horário</th><th>Pet / tutor</th><th>Tipo de atendimento</th><th>Status</th><th>Editar agendamento</th><th>Ações</th></tr></thead>
+    <tbody>{% for a in agendamentos %}
+    <tr>
+      <td><span class="table-primary">{{ a.data|data_br('%d/%m/%Y') }}</span><span class="table-secondary">{{ a.data|data_br('%H:%M') }}</span></td>
+      <td><span class="table-primary">{{ a.pet_nome }}</span><span class="table-secondary">{{ a.tutor_nome }} · {{ a.pet_especie }}{% if a.pet_raca %} · {{ a.pet_raca }}{% endif %}</span></td>
+      <td>{{ a.motivo }}</td>
+      <td><span class="badge">Não registrado</span></td>
+      <td>
+        <form class="inline-form" method="post" data-appointment-form>
+          <input type="hidden" name="id" value="{{ a.id }}">
+          <input type="datetime-local" name="data" value="{{ a.data }}" aria-label="Data e horário" required>
+          <input type="text" name="motivo" value="{{ a.motivo }}" aria-label="Tipo de atendimento" required>
+          <select name="tutor_id" data-tutor-select aria-label="Tutor" required>{% for t in tutores %}<option value="{{ t.id }}" {{ 'selected' if t.id == a.tutor_id else '' }}>{{ t.nome }}</option>{% endfor %}</select>
+          <select name="pet_id" data-pet-select aria-label="Pet" required><option value="">Selecione</option>{% for p in pets %}<option value="{{ p.id }}" data-tutor="{{ p.tutor_id }}" {{ 'selected' if p.id == a.pet_id else '' }}>{{ p.nome }}</option>{% endfor %}</select>
+          <button type="submit" class="small">Salvar</button>
+        </form>
+      </td>
+      <td><form method="post" action="{{ url_for('excluir_agendamento', id=a.id) }}" data-confirm="Excluir o agendamento de {{ a.pet_nome }} em {{ a.data|data_br }}?"><button type="submit" class="danger small">Excluir</button></form></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><strong>{{ 'Nenhum agendamento encontrado' if busca else 'A agenda está vazia' }}</strong><p>{{ 'Tente outra busca.' if busca else 'Crie um agendamento para começar a organizar os atendimentos.' }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Patas & Vida{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Acompanhe a rotina e os dados da clínica.{% endblock %}
+{% block content %}
+<div class="grid stats-grid">
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span><div class="stat-label">Consultas de hoje</div><div class="stat-value">{{ counts.hoje }}</div><div class="stat-note">Agendamentos na data atual</div></article>
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg></span><div class="stat-label">Agendadas a partir de hoje</div><div class="stat-value">{{ counts.proximos }}</div><div class="stat-note">Inclui os atendimentos de hoje</div></article>
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div class="stat-label">Consultas concluídas</div><div class="stat-value">—</div><div class="stat-note">O sistema não registra esse status</div></article>
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></span><div class="stat-label">Consultas canceladas</div><div class="stat-value">—</div><div class="stat-note">O sistema não registra esse status</div></article>
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6"/></svg></span><div class="stat-label">Tutores cadastrados</div><div class="stat-value">{{ counts.tutores }}</div><div class="stat-note">Total no cadastro</div></article>
+  <article class="card stat-card"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 20s-7-3.8-7-8.3a3.4 3.4 0 0 1 6.2-2 3.4 3.4 0 0 1 6.2 2C17.4 16.2 12 20 12 20Z"/><circle cx="5" cy="5" r="1.5"/><circle cx="10" cy="3.5" r="1.5"/><circle cx="15" cy="3.5" r="1.5"/><circle cx="19" cy="5.5" r="1.5"/></svg></span><div class="stat-label">Pets cadastrados</div><div class="stat-value">{{ counts.pets }}</div><div class="stat-note">Total no cadastro</div></article>
+</div>
+<div class="dashboard-grid">
+  <div>
+    <section class="card">
+      <div class="card-header"><div><h2>Próximos atendimentos</h2><p class="card-description">Agenda organizada por data e horário.</p></div><a class="button secondary small" href="{{ url_for('agendamentos') }}">Ver agenda</a></div>
+      {% if proximos %}
+      <div class="appointment-list">
+        {% for a in proximos %}
+        <div class="appointment-item">
+          <div class="appointment-time">{{ a.data|data_br('%H:%M') }}<span class="table-secondary">{{ a.data|data_br('%d/%m') }}</span></div>
+          <div><div class="appointment-pet">{{ a.pet_nome }}</div><div class="appointment-meta">{{ a.tutor_nome }} · {{ a.motivo }}</div></div>
+          <span class="badge scheduled">Agendado</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><span class="empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><strong>Nenhum atendimento próximo</strong><p>Os novos agendamentos aparecerão aqui.</p></div>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="card-header"><div><h2>Consultas por período</h2><p class="card-description">Agendamentos registrados nos últimos 7 dias.</p></div></div>
+      <div class="chart" role="img" aria-label="Quantidade diária de agendamentos nos últimos sete dias">
+        {% for dia in grafico %}
+        <div class="chart-column"><span class="chart-value">{{ dia.total }}</span><div class="chart-track"><div class="chart-bar" style="height:{{ (dia.total / max_grafico * 100)|round(0) }}%"></div></div><span class="chart-day">{{ dia.data|data_br('%d/%m') }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <aside class="dashboard-side">
+    <section class="card">
+      <div class="card-header"><div><h2>Acesso rápido</h2><p class="card-description">Atalhos para tarefas comuns.</p></div></div>
+      <div class="shortcuts">
+        <a class="shortcut" href="{{ url_for('tutores') }}#novo-tutor"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Novo tutor</a>
+        <a class="shortcut" href="{{ url_for('pets') }}#novo-pet"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Cadastrar pet</a>
+        <a class="shortcut" href="{{ url_for('agendamentos') }}#novo-agendamento"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Agendar consulta</a>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><div><h2>Avisos da agenda</h2><p class="card-description">Pontos que merecem atenção.</p></div></div>
+      {% if counts.hoje %}<div class="alert"><span class="alert-dot"></span><span>Há {{ counts.hoje }} atendimento{{ 's' if counts.hoje != 1 else '' }} previsto{{ 's' if counts.hoje != 1 else '' }} para hoje.</span></div>{% else %}<div class="alert" style="border-color:#dce9df;background:#f7fbf7;color:#55715e"><span class="alert-dot" style="background:#6b9b77"></span><span>Nenhum atendimento está agendado para hoje.</span></div>{% endif %}
+      {% if anteriores_sem_status %}<div class="alert"><span class="alert-dot"></span><span>{{ anteriores_sem_status }} agendamento{{ 's' if anteriores_sem_status != 1 else '' }} com data passada sem status de conclusão registrado.</span></div>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
