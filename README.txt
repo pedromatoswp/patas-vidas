@@ -19,4 +19,7 @@ O arquivo cpf.key guarda a chave Fernet do CPF e não deve ser apagado.
 O arquivo secret.key guarda a chave da sessão Flask.
 O script saep_db.sql cria e popula o banco com dados fictícios.
 
-Não utilize dados pessoais reais neste protótipo.
+Usuário	Senha
+teste_admin	QFbL4n-kDBu4AJZ1
+teste_recepcao	FmM51FLELQSbyr_2
+teste_veterinario	lM3LQY6SJhbtgRe0
